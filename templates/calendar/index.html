@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block topbar_title %}Job Calendar{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('jobs.new_job') }}" class="btn-accent"><i class="bi bi-plus-lg"></i> New Job</a>
+{% endblock %}
+
+{% block head %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+<style>
+  #calendar-wrap {
+    background: var(--sd-surface);
+    border: 1px solid var(--sd-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .fc { font-family: 'IBM Plex Sans', sans-serif; }
+  .fc-toolbar-title { font-size: 1rem !important; font-weight: 600; color: var(--sd-text); }
+  .fc-button { background: var(--sd-surface2) !important; border-color: var(--sd-border) !important; color: var(--sd-muted) !important; font-size: 0.8rem !important; }
+  .fc-button:hover { background: var(--sd-border) !important; color: var(--sd-text) !important; }
+  .fc-button-active { background: var(--sd-accent) !important; border-color: var(--sd-accent) !important; color: #fff !important; }
+  .fc-col-header-cell-cushion { color: var(--sd-muted) !important; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .fc-daygrid-day-number { color: var(--sd-muted) !important; font-size: 0.8rem; font-family: 'IBM Plex Mono', monospace; }
+  .fc-day-today { background: rgba(249,115,22,0.06) !important; }
+  .fc-event { border-radius: 4px !important; border: none !important; font-size: 0.75rem; padding: 2px 5px; }
+  .fc-event-title { font-weight: 500; }
+  .fc-theme-standard td, .fc-theme-standard th { border-color: var(--sd-border) !important; }
+  .fc-scrollgrid { border-color: var(--sd-border) !important; }
+  /* Time grid */
+  .fc-timegrid-slot-label { color: var(--sd-muted) !important; font-size: 0.72rem; font-family: 'IBM Plex Mono', monospace; }
+  .fc-timegrid-axis { color: var(--sd-muted) !important; }
+  .fc-timegrid-now-indicator-line { border-color: var(--sd-accent) !important; }
+  /* Legend */
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; font-size: 0.78rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Pending</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Scheduled</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div> In Progress</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div> Complete</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6b7280;"></div> Invoiced</div>
+  <div class="legend-item" style="margin-left:auto; color:var(--sd-muted); font-size:0.72rem;">
+    <i class="bi bi-info-circle"></i> Jobs without a time appear as all-day events
+  </div>
+</div>
+
+<div id="calendar-wrap">
+  <div id="calendar"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const calendarEl = document.getElementById('calendar');
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    headerToolbar: {
+      left:   'prev,next today',
+      center: 'title',
+      right:  'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    slotMinTime: '08:00:00',
+    slotMaxTime: '18:00:00',
+    allDaySlot:  true,
+    height: 'auto',
+    nowIndicator: true,
+    events: '/calendar/events',
+    eventClick: function(info) {
+      info.jsEvent.preventDefault();
+      if (info.event.url) window.location.href = info.event.url;
+    },
+    eventDidMount: function(info) {
+      const p = info.event.extendedProps;
+      const time = p.time ? ` @ ${p.time}` : '';
+      info.el.title = `${p.region}${time}\n${p.address}\nStatus: ${p.status}`;
+    }
+  });
+  calendar.render();
+});
+</script>
+{% endblock %}
+
